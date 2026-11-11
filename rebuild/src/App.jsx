@@ -278,7 +278,7 @@ const quickFiles = [
   {
     name: 'resume.pdf',
     type: 'PDF document',
-    href: 'https://drive.google.com/file/d/1Q0nveJVyzJOI7iI6UOkPTffpwMStyNll/view?usp=sharing'
+    href: 'https://drive.google.com/file/d/1koZkzGQoNYIxxou7APbkGhOg7Z5nsOP3/view?usp=drive_link'
   },
   {
     name: 'linkedin.desktop',
