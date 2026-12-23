@@ -1,18 +1,20 @@
 .letter {
   --paper: #f7e9ce;
-  width: min(35vw, 520px);
   position: absolute;
-  right: 0;
-  top: 46%;
-  transform: translateY(-50%);
-  border: 1px solid #b7c9eb4a;
-  padding: clamp(16px, 2.2vw, 42px);
-  border-radius: 24px;
-  background: #030712ab;
-  backdrop-filter: blur(13px);
+  border: 1px solid #d0ddff35;
+  width: min(48vw, 760px);
+  right: 11%;
+  top: 62%;
+  max-height: 49svh;
+  overflow-y: auto;
+  opacity: var(--letter);
+  transform: translate3d(0, calc(-50% + (1 - var(--letter)) * 24px), 0);
+  background: linear-gradient(120deg, #030712de, #030712bf);
+  padding: clamp(16px, 2.2svh, 34px) 2vw;
+  border-radius: 16px;
 }
 .letter label {
-  font-size: clamp(22px, 2.1vw, 38px);
+  font-size: clamp(19px, 1.9vw, 32px);
   letter-spacing: -0.055em;
 }
 .letter textarea {
@@ -22,10 +24,10 @@
   border-block: 1px solid #d5daee29;
   color: #fff;
   font: inherit;
-  margin: 24px 0 16px;
+  margin: 1.5svh 0;
   width: 100%;
-  padding: 18px 0;
-  resize: vertical;
+  padding: 12px 0;
+  resize: none;
   max-height: 28svh;
 }
 .letter textarea::placeholder {
@@ -81,7 +83,7 @@
   color: inherit;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  max-height: 26svh;
+  max-height: 19svh;
   overflow-y: auto;
 }
 @keyframes print-line {
@@ -96,14 +98,21 @@
   animation: none;
 }
 @media (max-width: 960px) {
-  .letter {
-    position: static;
-    width: min(100%, 500px);
-    transform: none;
-    margin: 38px 0 60px;
-  }
   .letter-row a {
     padding: 0 12px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .tuner .letter {
+    position: relative;
+    width: 100%;
+    transform: translateY(calc(24px * (1 - var(--letter))));
+    right: auto;
+    top: auto;
+    padding: 20px;
+    max-height: 54svh;
+    margin: 0;
   }
 }

@@ -53,11 +53,11 @@ export default function Letter({ email, cue }) {
         </>
       ) : (
         <>
-          <label htmlFor="letter">Write to Sandesh</label>
+          <label htmlFor="message">Write to Sandesh</label>
           <textarea
-            id="letter"
+            id="message"
             ref={field}
-            rows={4}
+            rows={3}
             value={text}
             maxLength={700}
             placeholder="What would you like to build?"

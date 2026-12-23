@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Euler, Vector3 } from 'three';
+import { Euler, Quaternion, Vector3 } from 'three';
 
 const TAU = Math.PI * 2;
 const WIDTH = 0.645;
@@ -137,7 +137,11 @@ function makeCrystal() {
         const across = new Vector3(WIDTH * signX, 0, 0);
         const pole = new Vector3(0, signY, 0);
         const face = [mid, across, pole];
-        planes.push({ face, texture, front });
+        planes.push({
+          face,
+          front,
+          projected: { texture, front, face: face.map(() => new Vector3()) },
+        });
         // Six unequal splinters on each of the eight planes. The texture
         // follows the parent plane even when the individual pieces tumble.
         const point = (u, v) =>
@@ -174,12 +178,19 @@ function makeCrystal() {
           shards.push({
             face,
             tri,
-            texture,
             front,
             center,
             offset,
             spin,
             lag: random() * 0.11,
+            projected: {
+              texture,
+              front,
+              face: face.map(() => new Vector3()),
+              tri: tri.map(() => new Vector3()),
+              inset: new Vector3(),
+              depth: 0,
+            },
           });
         }
       }
@@ -206,31 +217,34 @@ function makeCrystal() {
       size: 0.005 + random() ** 6 * 0.036,
     };
   });
-  return { planes, shards, rays, stars };
+  // The star profile is identical for every point, only its size and alpha vary.
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 64;
+  glow(sprite.getContext('2d'), 32, 32, 32, '#cfeaff');
+  return { planes, shards, rays, stars, sprite };
 }
 
-function projectShard(shard, progress, tilt, t) {
-  const { center, spin, offset } = shard;
-  const amount = smooth(0.5 + shard.lag, 0.91 + shard.lag, progress);
+function projectShard(shard, progress, tilt, t, rotation, angles) {
+  const { center, spin, offset, projected } = shard;
+  const amount = smooth(0.52 + shard.lag, 0.91 + shard.lag, progress);
   const spinAngle = amount * (1 + 0.065 * Math.sin(t * 1.7 + shard.lag * 100));
-  const rotation = new Euler(
-    spin.x * spinAngle,
-    spin.y * spinAngle,
-    spin.z * spinAngle,
+  rotation.setFromEuler(
+    angles.set(spin.x * spinAngle, spin.y * spinAngle, spin.z * spinAngle),
   );
   const project = (p) =>
     p
-      .clone()
       .sub(center)
       .multiplyScalar(1 - 0.31 * amount)
-      .applyEuler(rotation)
+      .applyQuaternion(rotation)
       .add(center)
       .addScaledVector(offset, amount)
-      .applyEuler(tilt);
-  const tri = shard.tri.map(project);
-  const depth = tri.reduce((sum, p) => sum + p.z, 0);
-  const inset = project(center.clone().multiplyScalar(1 - 0.27 * amount));
-  return { ...shard, tri, depth, face: shard.face.map(project), inset };
+      .applyQuaternion(tilt);
+  projected.depth = 0;
+  for (let i = 0; i < 3; i++) {
+    project(projected.face[i].copy(shard.face[i]));
+    projected.depth += project(projected.tri[i].copy(shard.tri[i])).z;
+  }
+  project(projected.inset.copy(center).multiplyScalar(1 - 0.27 * amount));
 }
 
 // Give the splinters thickness where a tilted face would be nearly invisible.
@@ -296,9 +310,6 @@ function drawFacet(ctx, facet, fracture) {
     ctx.stroke();
     stroke(ctx, tri[0], tri[1], front ? '#e9f2ffba' : '#9ab1e680', 0.007);
     ctx.restore();
-  } else {
-    stroke(ctx, x, y, '#bfd9ffb7', 0.006);
-    stroke(ctx, x, mid, '#b1c6f268', 0.004);
   }
 }
 
@@ -330,55 +341,65 @@ function sunburst(ctx, rays, t, amount) {
 }
 
 function drawCrystal(ctx, model, t, yaw, pitch, progress) {
-  const tilt = new Euler(
+  const angles = new Euler(
     pitch + 0.006 * Math.sin(0.6 * t),
     yaw + 0.013 * Math.sin(0.42 * t),
     0,
   );
+  const tilt = new Quaternion().setFromEuler(angles);
+  const rotation = new Quaternion();
   const fracture = smooth(0.52, 0.98, progress);
   const charge = smooth(0, 0.62, progress);
   const intact = 1 - smooth(0.5, 0.78, progress);
   ctx.clearRect(-1.3, -1.3, 2.6, 2.6);
   ctx.save();
   ctx.translate(0, 0.006 * Math.sin(0.91 * t));
-  if (progress > 0.5) {
-    const pieces = model.shards
-      .map((s) => projectShard(s, progress, tilt, t))
-      .sort((a, b) => a.depth - b.depth);
+  if (fracture > 0) {
+    const pieces = model.shards;
     for (const piece of pieces)
-      if (!piece.front) drawFacet(ctx, piece, fracture);
+      projectShard(piece, progress, tilt, t, rotation, angles);
+    pieces.sort((a, b) => a.projected.depth - b.projected.depth);
+    for (const piece of pieces)
+      if (!piece.front) drawFacet(ctx, piece.projected, fracture);
     sunburst(ctx, model.rays, t, fracture);
     for (const piece of pieces)
-      if (piece.front) drawFacet(ctx, piece, fracture);
-  } else {
-    for (const plane of model.planes)
-      if (plane.front) {
-        drawFacet(
-          ctx,
-          { ...plane, face: plane.face.map((p) => p.clone().applyEuler(tilt)) },
-          0,
-        );
-      }
+      if (piece.front) drawFacet(ctx, piece.projected, fracture);
+  }
+  // Keep the outer edge while the individual splinters catch the light.
+  const rim = 1 - smooth(0, 0.065, fracture);
+  if (rim > 0) {
+    for (const plane of model.planes) {
+      if (!plane.front) continue;
+      const face = plane.projected.face;
+      for (let i = 0; i < 3; i++)
+        face[i].copy(plane.face[i]).applyQuaternion(tilt);
+      if (fracture === 0) drawFacet(ctx, plane.projected, 0);
+      ctx.globalAlpha = rim;
+      stroke(ctx, face[1], face[2], '#bfd9ffb7', 0.006);
+      stroke(ctx, face[1], face[0], '#b1c6f268', 0.004);
+    }
   }
   ctx.globalCompositeOperation = 'lighter';
+  const p = new Vector3();
   for (const { position, phase, size, front } of model.stars) {
     if (!front && fracture === 0) continue;
-    const p = position
-      .clone()
-      .multiplyScalar(1 + fracture * (0.4 + 0.42 * Math.cos(phase)));
-    if (fracture)
+    p.copy(position);
+    if (fracture) {
+      p.multiplyScalar(1 + fracture * (0.4 + 0.42 * Math.cos(phase)));
       p.applyEuler(
-        new Euler(0, fracture * (phase + 0.47 * Math.sin(t * 0.6 + phase)), 0),
+        angles.set(0, fracture * (phase + 0.47 * Math.sin(t * 0.6 + phase)), 0),
       );
-    p.applyEuler(tilt);
+    }
+    p.applyQuaternion(tilt);
     const strength = (0.5 + 0.5 * Math.sin(t * 2 + phase)) ** 4;
-    glow(ctx, p.x, p.y, size, '#cfeaff', strength * (front ? 0.94 : fracture));
+    ctx.globalAlpha = strength * (front ? 0.94 : fracture);
+    ctx.drawImage(model.sprite, p.x - size, p.y - size, size * 2, size * 2);
   }
   const center = new Vector3(0, 0, WIDTH)
-    .applyEuler(tilt)
+    .applyQuaternion(tilt)
     .multiplyScalar(intact);
-  const top = new Vector3(0, -1, 0).applyEuler(tilt);
-  const bottom = new Vector3(0, 1, 0).applyEuler(tilt);
+  const top = new Vector3(0, -1, 0).applyQuaternion(tilt);
+  const bottom = new Vector3(0, 1, 0).applyQuaternion(tilt);
   ctx.globalAlpha = intact;
   for (const end of [top, bottom]) {
     stroke(ctx, center, end, '#ffbd6d1a', 0.067);
@@ -447,7 +468,9 @@ export default function Crystal({ paused, onHold }) {
     let yaw = 0,
       pitch = 0,
       aimX = 0,
-      aimY = 0;
+      aimY = 0,
+      pointer = null,
+      speed = 0;
     function request() {
       if (frame === null && visible) frame = requestAnimationFrame(draw);
     }
@@ -455,16 +478,28 @@ export default function Crystal({ paused, onHold }) {
     function draw(now) {
       frame = null;
       const dt = last ? Math.min(0.06, (now - last) / 1000) : 0;
-      last = now;
+      last = state.paused ? 0 : now;
       if (!state.paused) {
+        if (pointer) {
+          const r = button.getBoundingClientRect();
+          if (r.width && r.height) {
+            aimX =
+              Math.tanh((pointer.clientX - r.left) / r.width - 0.5) * 0.071;
+            aimY =
+              Math.tanh((pointer.clientY - r.top) / r.height - 0.5) * 0.058;
+          }
+          pointer = null;
+        }
         time += dt;
         const ease = 1 - Math.exp(-dt * 4.4);
         yaw += (aimX - yaw) * ease;
         pitch += (aimY - pitch) * ease;
-        progress = held
-          ? Math.min(1, progress + dt / duration)
-          : Math.max(0, progress - dt / 1.35);
-      } else progress = held ? 1 : 0;
+        const nextSpeed = held ? 1 / duration : -1 / 1.35;
+        // Soften a reversal in mid-flight without delaying a fresh press.
+        if (progress === 0 || progress === 1) speed = nextSpeed;
+        else speed += (nextSpeed - speed) * (1 - Math.exp(-dt * 16));
+        progress = Math.max(0, Math.min(1, progress + dt * speed));
+      }
       if (progress !== lastProgress) {
         button.style.setProperty('--fracture', progress.toFixed(4));
         lastProgress = progress;
@@ -488,6 +523,7 @@ export default function Crystal({ paused, onHold }) {
     function setHeld(next) {
       if (next === held) return;
       held = next;
+      if (state.paused) progress = held ? 1 : 0;
       button.setAttribute('aria-pressed', String(next));
       button.dataset.hold = next ? 'holding' : '';
       state.onHold?.(next);
@@ -508,11 +544,10 @@ export default function Crystal({ paused, onHold }) {
     }
     function aim(e) {
       if (!visible || state.paused || e.pointerType === 'touch') return;
-      const r = button.getBoundingClientRect();
-      aimX = Math.tanh((e.clientX - r.left - r.width * 0.5) / r.width) * 0.071;
-      aimY = Math.tanh((e.clientY - r.top - r.height * 0.5) / r.height) * 0.058;
+      pointer = e;
     }
     function reset() {
+      pointer = null;
       aimX = aimY = 0;
     }
     const io = new IntersectionObserver(([entry]) => {
@@ -521,6 +556,7 @@ export default function Crystal({ paused, onHold }) {
         last = 0;
         request();
       } else {
+        reset();
         release();
         cancelAnimationFrame(frame);
         frame = null;
