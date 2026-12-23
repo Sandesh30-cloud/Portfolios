@@ -1,0 +1,361 @@
+.guide-light {
+  position: absolute;
+  top: 64%;
+  left: 93.2%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.guide-light::before {
+  content: '';
+  width: 5px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffbe8;
+  box-shadow:
+    0 0 4px 1px #ffe3a6,
+    0 0 10px 3px #ffb56091,
+    0 0 22px 9px #e787363d;
+  animation: guide-pulse 2.8s ease-in-out infinite alternate;
+}
+.guide-light span {
+  position: absolute;
+  right: 95%;
+  font:
+    10px/1.2 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: 0.18em;
+  color: #f4f5ff;
+  background: #050811ba;
+  border: 1px solid #d7ddf64d;
+  border-radius: 20px;
+  padding: 6px 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.guide-light:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+@keyframes guide-pulse {
+  to {
+    opacity: 0.75;
+    transform: scale(0.73);
+  }
+}
+
+dialog.guide-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  color: #f8f9ff;
+  font: 400 16px/1.4 var(--display, sans-serif);
+  letter-spacing: -0.018em;
+  overscroll-behavior: none;
+}
+body:has(.guide-dialog[open]) {
+  overflow: hidden;
+}
+.guide-dialog::backdrop {
+  background: rgba(2, 6, 15, 0.68);
+  backdrop-filter: none;
+  animation: guide-fade 0.65s both;
+}
+.guide-flight {
+  position: absolute;
+  top: 48%;
+  left: 64%;
+  width: min(67vw, 114dvh);
+  aspect-ratio: 1;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: guide-arrive 1.05s cubic-bezier(0.2, 0.76, 0.18, 1.03) both;
+}
+.guide-robot {
+  position: relative;
+  width: 100%;
+  animation: guide-float 5s ease-in-out infinite alternate;
+}
+/* The hand rotates around the visible wrist bearing. */
+.guide-robot img {
+  display: block;
+  width: 100%;
+  clip-path: polygon(
+    34% 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 31%,
+    15% 31%,
+    24% 23%,
+    26% 20%,
+    26% 16%
+  );
+}
+.guide-hand {
+  position: absolute;
+  inset: 0;
+  background: url('/guide.webp') center/contain no-repeat;
+  clip-path: polygon(
+    0 0,
+    26% 0,
+    26% 20%,
+    24% 23%,
+    15% 31%,
+    13% 32%,
+    8% 32%,
+    0 31%
+  );
+  transform-origin: 10% 31%;
+  animation: guide-wave 1.8s 0.61s ease-in-out both;
+}
+@keyframes guide-wave {
+  0%,
+  42%,
+  79% {
+    transform: rotate(-16deg);
+  }
+  21%,
+  62% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.guide-panel {
+  position: absolute;
+  left: 62%;
+  bottom: max(2.2dvh, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: clamp(480px, 38vw, 610px);
+  max-width: 92vw;
+  max-height: 92dvh;
+  overflow: auto;
+  padding: clamp(21px, 2.3vw, 35px);
+  padding-bottom: 15px;
+  border-radius: 26px;
+  background: linear-gradient(146deg, #070911e8, #0a0d16cb);
+  border: 1px solid #e2e8ff55;
+  box-shadow: 0 12px 70px #01030942;
+  backdrop-filter: blur(5px);
+  animation: guide-reveal 0.48s 0.57s both;
+}
+.guide-answer {
+  min-height: 3.65em;
+}
+.guide-answer p {
+  font-size: clamp(16px, 1.4vw, 21px);
+  color: inherit;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+  animation: guide-reveal 0.32s both;
+}
+.guide-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 18px;
+}
+.guide-prompts button {
+  padding: 7px 12px;
+  border-radius: 24px;
+  font-size: clamp(13px, 1.06vw, 16px);
+  border: 1px solid #ffdbb669;
+  color: #ffe4bc;
+}
+.guide-prompts button:hover {
+  background: #ffdbb617;
+  border-color: #ffdbb6;
+}
+.guide-question {
+  display: flex;
+  gap: 14px;
+  padding: 17px 0;
+  border-top: 1px solid #e2e8ff42;
+}
+.guide-question input,
+.guide-question button {
+  min-height: 46px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #ffffff59;
+  background: #05070c8c;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+.guide-question input {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+}
+.guide-question input::placeholder {
+  color: #bfc4d5;
+}
+.guide-question button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.guide-question button:enabled:hover {
+  background: #fcffff24;
+}
+.guide-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.guide-bottom a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide-bottom button {
+  min-height: 36px;
+  padding-left: 8px;
+}
+.guide-dialog[data-closing='true'] {
+  animation: guide-depart 0.56s ease-in both;
+}
+.guide-dialog[data-closing='true']::backdrop {
+  animation: guide-hide 0.55s both;
+}
+.guide-dialog[data-closing='true'] .guide-panel {
+  animation: guide-hide 0.2s both;
+}
+.guide-dialog[data-closing='true'] .guide-flight {
+  animation: guide-retreat 0.56s ease-in both;
+}
+
+@keyframes guide-hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes guide-retreat {
+  40% {
+    transform: translate(8vw, -3dvh) scale(0.74) rotate(-6deg);
+  }
+  to {
+    transform: translate(var(--guide-x, 29vw), var(--guide-y, 16dvh))
+      scale(0.008) rotate(19deg);
+    filter: brightness(2);
+  }
+}
+
+@keyframes guide-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes guide-arrive {
+  0% {
+    transform: translate(var(--guide-x, 29vw), var(--guide-y, 16dvh))
+      scale(0.008) rotate(19deg);
+    filter: brightness(2);
+  }
+  38% {
+    transform: translate(11vw, -5dvh) scale(0.54) rotate(-8deg);
+  }
+  76% {
+    transform: translate(-0.8vw, -1dvh) scale(1.03) rotate(1deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes guide-float {
+  from {
+    transform: translateY(-0.8%);
+  }
+  to {
+    transform: translateY(0.8%) rotate(1.2deg);
+  }
+}
+@keyframes guide-depart {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes guide-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .guide-light {
+    left: 90%;
+    top: 73%;
+  }
+  .guide-panel {
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding: 20px 18px 12px;
+    border-radius: 22px;
+  }
+  .guide-flight {
+    --guide-x: 40vw;
+    --guide-y: 39dvh;
+    left: 50%;
+    top: 34%;
+    width: min(105vw, 66dvh);
+  }
+  .guide-prompts {
+    gap: 6px;
+  }
+  .guide-prompts button {
+    padding: 7px 10px;
+  }
+}
+@media (max-height: 560px) {
+  .guide-panel {
+    padding: 14px 20px;
+  }
+  .guide-prompts,
+  .guide-question {
+    padding: 10px 0;
+  }
+  .guide-answer {
+    min-height: 0;
+  }
+}
+.paused .guide-light::before,
+.guide-dialog[data-paused='true'] *,
+.guide-dialog[data-paused='true']::backdrop {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-light::before,
+  .guide-dialog *,
+  .guide-dialog::backdrop {
+    animation: none;
+  }
+}

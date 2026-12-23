@@ -1,0 +1,345 @@
+.sky-effects {
+  --comet-x: 80.2%;
+  --comet-y: 28.1%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: size;
+}
+.sky-effects button {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 50%;
+  translate: -50% -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.sky-effects button span {
+  position: absolute;
+  left: 102%;
+  top: 32%;
+  font:
+    10px/1.2 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  padding: 6px 11px;
+  border-radius: 20px;
+  border: 1px solid #d7ddf64d;
+  background: #050811ba;
+  color: #f4f5ff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s;
+}
+.sky-effects button:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.sky-stars,
+.sky-moonlight {
+  position: absolute;
+  inset: 0;
+}
+.sky-stars i {
+  position: absolute;
+  aspect-ratio: 1;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 7px 1px #93bcffbf;
+  animation: sky-twinkle ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  0%,
+  60%,
+  100% {
+    opacity: 0.07;
+  }
+  30% {
+    opacity: 0.95;
+  }
+}
+
+/* The center and radius of the crescent in dunes.webp are (286,184) and
+   159px. Follow the same crop as .landscape, including the tablet offset. */
+.sky-moon {
+  left: 17.105%;
+  top: 19.55%;
+  width: 19.02%;
+  height: 33.8%;
+}
+.sky-moonlight {
+  background:
+    radial-gradient(ellipse 49% 38% at 40% 70%, #84bfff45, transparent),
+    linear-gradient(140deg, #a2c3ff21, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.95s ease;
+}
+.sky-moon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 26px 5px #648bdf5e,
+    0 0 110px 28px #719fee59,
+    inset 0 0 35px #92b8ff54;
+  transition: opacity 1.8s ease;
+  opacity: 0;
+}
+.sky-effects[data-lit='false'] .sky-moon:hover::before {
+  opacity: 0.34;
+}
+.sky-moon canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  inset: 0;
+  pointer-events: none;
+}
+.sky-moon canvas:first-child {
+  border-radius: 50%;
+  mask-image: radial-gradient(ellipse closest-side, transparent 25%, #000 37%);
+  mask-size: 320% 320%;
+  mask-position: 50% 50%;
+  opacity: 0;
+  transition:
+    mask-position 2.1s cubic-bezier(0.42, 0, 0.36, 1),
+    opacity 1.4s ease;
+}
+.sky-moon canvas:nth-child(2) {
+  width: 330%;
+  height: 180%;
+  top: -40%;
+  left: -115%;
+  mask-image: radial-gradient(ellipse closest-side, #000 37%, transparent 99%);
+  opacity: 0;
+  transition: opacity 2.1s ease;
+}
+.sky-effects[data-lit='true'] .sky-moonlight,
+.sky-effects[data-lit='true'] .sky-moon::before {
+  opacity: 1;
+}
+.sky-effects[data-lit='true'] .sky-moon canvas:first-child {
+  mask-position: 100% 50%;
+  opacity: 1;
+}
+.sky-effects[data-lit='true'] .sky-moon canvas:nth-child(2) {
+  opacity: 0.92;
+  animation: sky-clouds 20s ease-in-out alternate infinite;
+}
+@keyframes sky-clouds {
+  from {
+    translate: -12% 0;
+  }
+  to {
+    translate: 12% -2%;
+  }
+}
+
+/* The star remains in place to summon another comet between passes. */
+.sky-beacon,
+.sky-flight {
+  left: var(--comet-x);
+  top: var(--comet-y);
+}
+.sky-beacon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.sky-effects .sky-beacon span {
+  left: auto;
+  right: 105%;
+  top: 22%;
+}
+.sky-beacon i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 5px 1px #d4eaff,
+    0 0 10px 3px #97b7ffab,
+    0 0 16px 4px #98b5ff6e;
+  animation: sky-beacon 4.3s ease-in-out infinite;
+  transition: scale 0.3s;
+}
+.sky-beacon:hover i {
+  scale: 1.45;
+}
+.sky-beacon i::before,
+.sky-beacon i::after {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 32px;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  background: linear-gradient(transparent, #e5f5ffeb, transparent);
+}
+.sky-beacon i::after {
+  rotate: 90deg;
+}
+@keyframes sky-beacon {
+  0%,
+  100% {
+    opacity: 0.73;
+    transform: scale(0.85);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 0.52;
+    transform: scale(0.67);
+  }
+  65% {
+    opacity: 0.97;
+    transform: scale(1.15);
+  }
+}
+.sky-flight {
+  position: absolute;
+  mix-blend-mode: screen;
+  animation: sky-crossing 1.95s cubic-bezier(0.4, 0.1, 0.54, 0.97) both;
+}
+@keyframes sky-crossing {
+  from {
+    transform: translate3d(33cqh, -44cqh, 0);
+    opacity: 0;
+  }
+  16%,
+  54% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 0.1;
+  }
+  to {
+    transform: translate3d(-64.5cqh, 86cqh, 0);
+    opacity: 0;
+  }
+}
+.sky-fireball {
+  position: absolute;
+  font-size: clamp(8px, 1.5cqh, 17px);
+  width: 1em;
+  height: 1em;
+  background: white;
+  border-radius: 50%;
+  rotate: -53.13deg;
+  box-shadow:
+    0 0 0.6em 0.12em #fff,
+    0 0 1em 0.4em #a3ceff,
+    0 0 2.2em 0.85em #74a3ffb0,
+    0 0 3.2em 1.5em #759aff5e;
+}
+.sky-fireball::before,
+.sky-fireball::after,
+.sky-fireball i {
+  content: '';
+  position: absolute;
+  height: 2em;
+  left: 50%;
+  top: 50%;
+  translate: 0 -50%;
+  width: 31em;
+  background: linear-gradient(
+    90deg,
+    #fff,
+    #accaff80 22%,
+    #91b5ff2b 58%,
+    transparent
+  );
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+  transform-origin: 0 50%;
+}
+.sky-fireball::before {
+  height: 7em;
+  opacity: 0.65;
+  mask-image: radial-gradient(ellipse 80% 64% at 0 50%, #000, transparent);
+}
+.sky-fireball::after {
+  height: 0.9em;
+}
+.sky-fireball i {
+  width: calc(13em + var(--ray) * 0.98em);
+  height: 0.23em;
+  rotate: calc(var(--ray) * 1.15deg);
+  opacity: 0.78;
+}
+.sky-fireball i::after {
+  content: '';
+  position: absolute;
+  width: 0.16em;
+  height: 0.16em;
+  left: 0;
+  top: 50%;
+  border-radius: 50%;
+  box-shadow: 0 0 0.28em 0.12em #bcd7ff;
+  background: white;
+  animation: sky-spark 0.68s ease-out 9;
+  animation-delay: calc(var(--ray) * -0.28s - 2s);
+}
+@keyframes sky-spark {
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 4/3) {
+  .sky-moon {
+    left: 7.66%;
+    width: 28.53%;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .sky-effects {
+    --comet-x: 84%;
+    --comet-y: 46%;
+  }
+  .sky-moon {
+    left: calc(58% - 47.956cqh);
+    top: 46.9%;
+    width: 22.3cqh;
+    height: 22.3cqh;
+  }
+  .sky-effects button span {
+    top: 69%;
+  }
+  /* Small screens crop the moon off the left edge. Reuse the very same
+     crescent below the copy so the eclipse remains reachable. */
+  @container (max-aspect-ratio: 78/100) {
+    .sky-moon {
+      left: 14%;
+      top: 52%;
+      width: min(23cqw, 12cqh);
+      height: min(23cqw, 12cqh);
+      background: url('/dunes.webp') 9.38% 3.98% / 526% 296%;
+    }
+  }
+}
+.sky-effects[data-still='true'] *,
+.sky-effects[data-still='true'] *::after {
+  animation-play-state: paused;
+}
+.sky-effects[data-still='true'] .sky-flight {
+  animation: none;
+  opacity: 0;
+}
+/* Keep the star actionable with motion disabled, showing a static trail. */
+.sky-effects[data-still='true'] .sky-beacon:active + .sky-flight {
+  opacity: 1;
+}
+
+.sky-effects[data-still='true'] .sky-moonlight,
+.sky-effects[data-still='true'] .sky-moon::before,
+.sky-effects[data-still='true'] .sky-moon canvas {
+  transition: none;
+}
