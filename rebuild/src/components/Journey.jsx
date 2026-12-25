@@ -1,14 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowRight, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowUpRight, ArrowRight, Play, Square, X } from 'lucide-react';
 import { projects } from '../data';
 import Crystal from './Crystal';
 import Guide from './Guide';
-import Filmstrip from './Filmstrip';
+import useJourney, { anchors } from './useJourney';
 import ProjectArt from './ProjectArt';
 import Sky from './Sky';
 import './journey.css';
 
-const clamp = (n) => Math.min(1, Math.max(0, n));
 const titles = projects.map((p) => p.title.split(' - ')[0]);
 const categories = [
   'Multi-agent research',
@@ -20,99 +19,6 @@ const descriptions = [
   'Compare companies through live prices and financial statements.',
   'Measure fish and monitor ponds, even without a connection.',
 ];
-const stops = [3.15, 4.05, 4.95];
-
-// Distances are in viewport heights. Anchor links and manual scrubbing share a timeline.
-function useJourney(stage, film, paused, cue) {
-  const [scene, setScene] = useState('home');
-  const [index, setIndex] = useState(0);
-  useLayoutEffect(() => {
-    const node = stage.current;
-    const about = node.parentElement.nextElementSibling;
-    let frame = 0,
-      previous = 0,
-      y,
-      destination,
-      phase;
-    function render() {
-      const p = y,
-        style = node.style;
-      const ease = (a, b) => {
-        const u = clamp((p - a) / (b - a));
-        return u * u * (3 - 2 * u);
-      };
-      function put(name, value) {
-        style.setProperty('--' + name, value.toFixed(5));
-      }
-      const section =
-        p < 0.37
-          ? 'home'
-          : p < 0.91
-            ? 'film'
-            : p < 2.36
-              ? 'gate'
-              : p < 5.62
-                ? 'show'
-                : 'exit';
-      if (section !== phase) {
-        if (phase && section !== 'home') cue('scene');
-        phase = section;
-        setScene(section);
-      }
-      setIndex(p < 3.6 ? 0 : p < 4.5 ? 1 : 2);
-      film.current = clamp((p - 0.15) / 0.82);
-      put('words', ease(0.015, 0.31));
-      put('fly', ease(0.02, 0.61));
-      put('sun', ease(0.16, 0.5));
-      put('night', 1 - ease(0.63, 0.95));
-      put('tape', ease(0.14, 0.35) * (1 - ease(0.9, 1.08)));
-      put('hall', ease(0.88, 1.07));
-      put('approach', ease(0.95, 1.8));
-      put('unlock', ease(1.76, 2.87));
-      put('cracks', Math.sin(ease(1.15, 2.44) * Math.PI));
-      put('caption', ease(0.98, 1.2) * (1 - ease(1.82, 2.2)));
-      put('inside', ease(2.38, 2.76));
-      const arrival = ease(5.25, 5.87);
-      put('depart', arrival);
-      about.style.opacity = arrival;
-      about.inert = arrival < 0.5;
-      about.style.pointerEvents = arrival < 0.5 ? 'none' : '';
-      put('cursor', clamp((p - stops[0]) / 1.8));
-      node.dataset.phase = section;
-    }
-    function tick(now) {
-      frame = 0;
-      const delta = Math.max(1, Math.min(50, now - previous));
-      previous = now;
-      y += (destination - y) * (1 - Math.exp(-delta / 75));
-      if (Math.abs(destination - y) < 0.0005) y = destination;
-      render();
-      if (y !== destination) frame = requestAnimationFrame(tick);
-    }
-    function update() {
-      const h = node.offsetHeight;
-      destination =
-        clamp(-node.parentElement.getBoundingClientRect().top / (h * 5.9)) *
-        5.9;
-      if (y === undefined || paused) {
-        y = destination;
-        render();
-      } else if (!frame && y !== destination)
-        frame = requestAnimationFrame(tick);
-    }
-    const ro = new ResizeObserver(update);
-    ro.observe(node);
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', update);
-    };
-  }, [stage, film, paused, cue]);
-  return { scene, index };
-}
-
 function CaseStudy({ index, dialog }) {
   const p = projects[index];
   return (
@@ -165,14 +71,18 @@ function CaseStudy({ index, dialog }) {
   );
 }
 
-function Portal({ scene, index, paused, cue }) {
+function Portal({ scene, index, position, paused, cue }) {
   const dialog = useRef(null);
   const active = scene === 'show';
   return (
     <div className="portal">
       <div className="showroom" aria-hidden="true" data-index={index}>
         <div className="hologram">
-          <ProjectArt index={index} paused={paused || !active} />
+          <ProjectArt
+            index={index}
+            position={position}
+            paused={paused || (!active && scene !== 'gate')}
+          />
         </div>
       </div>
       <div className="hall" aria-hidden="true">
@@ -216,7 +126,7 @@ function Portal({ scene, index, paused, cue }) {
         </a>
       </div>
       <div className="show-ui" inert={!active} aria-hidden={!active}>
-        <div className="project-info" key={index}>
+        <div className="project-info">
           <small>{categories[index]}</small>
           <h2>{titles[index]}</h2>
           <p>{descriptions[index]}</p>
@@ -256,24 +166,30 @@ function Portal({ scene, index, paused, cue }) {
   );
 }
 
-export default function Journey({ paused, cue, entered }) {
+export default function Journey({ paused, cue, entered, children }) {
   const stage = useRef(null);
-  const film = useRef(0);
-  const { scene, index } = useJourney(stage, film, paused, cue);
+  const screen = useRef(null);
+  const { scene, index, project, rings, earth, touring, toggleTour } =
+    useJourney(stage, screen, paused, cue);
   const [holding, setHolding] = useState(false);
   const busy = !entered || paused;
   const idle = scene !== 'home';
   return (
-    <div className="journey" id="home">
-      <div id="projects" className="mark" style={{ top: '1.4em' }} />
-      {stops.map((p, i) => (
-        <div
-          key={i}
-          className="mark"
-          id={'work-' + (i + 1)}
-          style={{ top: p + 'em' }}
-        />
-      ))}
+    <div
+      className="journey"
+      id="home"
+      style={{ height: 'calc(var(--screen) * ' + (anchors.contact + 1) + ')' }}
+    >
+      {Object.entries(anchors)
+        .slice(1)
+        .map(([id, offset]) => (
+          <div
+            key={id}
+            className="mark"
+            id={id}
+            style={{ top: offset + 'em' }}
+          />
+        ))}
       <div className="stage" ref={stage}>
         <div
           className={'desert' + (holding ? ' charging' : '')}
@@ -292,7 +208,7 @@ export default function Journey({ paused, cue, entered }) {
             <i />
           </div>
           <Crystal
-            paused={busy || !['home', 'film'].includes(scene)}
+            paused={busy || idle}
             onHold={(pressed) => {
               setHolding(pressed);
               if (pressed) cue('crystal');
@@ -315,10 +231,33 @@ export default function Journey({ paused, cue, entered }) {
           </div>
           <Guide cue={cue} paused={busy || idle} />
         </div>
-        <div className="film" aria-hidden="true">
-          <Filmstrip progress={film} paused={busy || scene !== 'film'} />
-        </div>
-        <Portal scene={scene} index={index} paused={busy} cue={cue} />
+
+        <Portal
+          scene={scene}
+          index={index}
+          position={project}
+          paused={busy}
+          cue={cue}
+        />
+        {children({ scene, rings, earth })}
+        <canvas ref={screen} className="motion" aria-hidden="true" />
+        {!busy &&
+          (touring || !idle) &&
+          window.createImageBitmap &&
+          !navigator.connection?.saveData && (
+            <button
+              className="tour"
+              type="button"
+              onClick={() => toggleTour.current?.()}
+            >
+              {touring ? (
+                <Square size={10} fill="currentColor" />
+              ) : (
+                <Play size={12} fill="currentColor" />
+              )}
+              {touring ? 'Stop tour' : 'Play tour'}
+            </button>
+          )}
       </div>
     </div>
   );

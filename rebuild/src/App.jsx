@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import Letter from './components/Letter';
 import Journey from './components/Journey';
+import Gyroscope from './components/Gyroscope';
+import Earth from './components/Earth';
 import useAtmosphere from './components/useAtmosphere';
 import {
   projects,
@@ -152,6 +154,7 @@ function Header({ paused, toggle, audio, replay }) {
         </nav>
         <div className="menu-bottom">
           <a href="#home">Top</a>
+          <a href="#letter">Write</a>
           <a href="#contact">Contact</a>
           <button
             onClick={() => {
@@ -166,7 +169,7 @@ function Header({ paused, toggle, audio, replay }) {
     </header>
   );
 }
-function Contact({ cue }) {
+function Contact({ paused, progress, active }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -178,26 +181,31 @@ function Contact({ cue }) {
     }
   }
   return (
-    <section id="contact">
-      <span className="status">Available for opportunities</span>
-      <h2>
-        Let's talk<span>.</span>
-      </h2>
-      <div className="email">
-        <a href={'mailto:' + email}>{email}</a>
-        <button aria-label="Copy email" onClick={copy}>
-          {copied ? <Check /> : <Copy />}
-        </button>
+    <section className="chapter contact" inert={!active} aria-label="Contact">
+      <Earth progress={progress} paused={paused || !active} />
+      <div className="contact-content">
+        <span className="status">Available for opportunities</span>
+        <h2>
+          Let's talk<span>.</span>
+        </h2>
+        <div className="email">
+          <a href={'mailto:' + email}>{email}</a>
+          <button aria-label="Copy email" onClick={copy}>
+            {copied ? <Check /> : <Copy />}
+          </button>
+        </div>
+        <div className="links">
+          {profiles.map((p) => (
+            <a key={p.label} {...external} href={p.url}>
+              {p.label}
+              <ArrowUpRight />
+            </a>
+          ))}
+        </div>
+        <a className="write-link" href="#letter">
+          Write a message <ArrowUpRight size={16} />
+        </a>
       </div>
-      <div className="links">
-        {profiles.map((p) => (
-          <a key={p.label} {...external} href={p.url}>
-            {p.label}
-            <ArrowUpRight />
-          </a>
-        ))}
-      </div>
-      <Letter email={email} cue={cue} />
       <footer>
         © {new Date().getFullYear()} Sandesh Yesane{' '}
         <a href="#home">
@@ -247,20 +255,8 @@ export default function App() {
     // Fragment navigation may run before React has mounted the scene anchors.
     const initial = document.getElementById(location.hash.slice(1));
     if (initial && window.scrollY === 0) {
-      initial.scrollIntoView({behavior: 'instant'});
+      initial.scrollIntoView({ behavior: 'instant' });
     }
-    const sections = document.querySelectorAll('main > section');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) e.target.classList.add('in-view');
-          else e.target.classList.remove('in-view');
-        }
-      },
-      { rootMargin: '-8% 0px' },
-    );
-    sections.forEach((s) => io.observe(s));
-    return () => io.disconnect();
   }, []);
   return (
     <div className={paused ? 'paused' : ''}>
@@ -275,74 +271,122 @@ export default function App() {
           replay={replay}
         />
         <main>
-          <Journey paused={paused} cue={audio.cue} entered={entered} />
-          <section id="about">
-            <div className="bio">
-              <h2>Behind the work.</h2>
-              <p>
-                I’m an AI engineer working with language models and computer
-                vision. For AgenticResearch, I built four agents that find
-                sources, read them, write a report, and check the result.
-              </p>
-              <p>
-                For Matsyavan, I prototyped a computer vision system to measure
-                fish on a Raspberry Pi, even when the farm is offline.
-              </p>
-              <h3>B.E. Computer Engineering</h3>University of Mumbai · May 2026
-              · CGPA 7.47{' '}
-              <div className="links">
-                <a href={resume} {...external}>
-                  <FileText size={18} /> View résumé
-                </a>
-                <a href="#contact">
-                  Contact me <ArrowUpRight />
-                </a>
-              </div>
-            </div>
-          </section>
-          <section id="skills">
-            <div className="skill-list">
-              <h2>Skills.</h2>
-              {Object.entries(skills).map(([name, items], i) => (
-                <details key={name} open={i === 1}>
-                  <summary>{name}</summary>
-                  <Tags items={items} />
-                </details>
-              ))}
-              <div className="links">
-                {githubRepos.map((r) => (
-                  <a key={r.name} {...external} href={r.url}>
-                    {r.name}
-                    <ArrowUpRight />
+          <Journey paused={paused} cue={audio.cue} entered={entered}>
+            {({ scene, rings, earth }) => (
+              <>
+                <section
+                  className="chapter about"
+                  inert={scene !== 'about'}
+                  aria-label="About me"
+                >
+                  <div className="bio">
+                    <h2>Behind the work.</h2>
+                    <p>
+                      I’m an AI engineer working with language models and
+                      computer vision. For AgenticResearch, I built four agents
+                      that find sources, read them, write a report, and check
+                      the result.
+                    </p>
+                    <p>
+                      For Matsyavan, I prototyped a computer vision system to
+                      measure fish on a Raspberry Pi, even when the farm is
+                      offline.
+                    </p>
+                    <h3>B.E. Computer Engineering</h3>University of Mumbai · May
+                    2026 · CGPA 7.47{' '}
+                    <div className="links">
+                      <a href={resume} {...external}>
+                        <FileText size={18} /> View résumé
+                      </a>
+                      <a href="#contact">
+                        Contact me <ArrowUpRight />
+                      </a>
+                    </div>
+                  </div>
+                </section>
+                <section
+                  className="chapter skills"
+                  inert={scene !== 'skills'}
+                  aria-label="Skills"
+                >
+                  <Gyroscope
+                    progress={rings}
+                    paused={paused || !entered || scene !== 'skills'}
+                  />
+                  <div className="skill-list">
+                    <h2>Skills.</h2>
+                    {Object.entries(skills).map(([name, items], i) => (
+                      <details name="skill" key={name} open={i === 1}>
+                        <summary>{name}</summary>
+                        <Tags items={items} />
+                      </details>
+                    ))}
+                    <div className="links">
+                      {githubRepos.map((r) => (
+                        <a key={r.name} {...external} href={r.url}>
+                          {r.name}
+                          <ArrowUpRight />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+                <section
+                  className="chapter experience"
+                  inert={scene !== 'experience'}
+                  aria-label="Experience"
+                >
+                  <div className="history">
+                    <h2>
+                      Experience<span>.</span>
+                    </h2>
+                    <h3>{experience.role}</h3>
+                    <p>
+                      {experience.org} · {experience.period}
+                    </p>
+                    <ul>
+                      {experience.points.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                    <h3>Certifications</h3>
+                    <div className="links">
+                      {certifications.map((c) => (
+                        <a key={c.title} {...external} href={c.url}>
+                          {c.title}
+                          <ArrowUpRight />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+                <section
+                  className="chapter tuner"
+                  inert={scene !== 'letter'}
+                  aria-label="Write a message"
+                >
+                  <div className="tuner-face" aria-hidden="true">
+                    <div className="frequencies">
+                      <span>Agents</span>
+                      <span>Vision</span>
+                      <span>Data</span>
+                      <span>Web</span>
+                    </div>
+                    <div className="tuner-needle" />
+                  </div>
+                  <Letter email={email} cue={audio.cue} />
+                  <a className="contact-link" href="#contact">
+                    Contact details <ArrowUpRight size={16} />
                   </a>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section id="experience">
-            <h2>
-              Experience<span>.</span>
-            </h2>
-            <h3>{experience.role}</h3>
-            <p>
-              {experience.org} · {experience.period}
-            </p>
-            <ul>
-              {experience.points.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-            <h3>Certifications</h3>
-            <div className="links">
-              {certifications.map((c) => (
-                <a key={c.title} {...external} href={c.url}>
-                  {c.title}
-                  <ArrowUpRight />
-                </a>
-              ))}
-            </div>
-          </section>
-          <Contact cue={audio.cue} />
+                </section>
+                <Contact
+                  paused={paused || !entered}
+                  progress={earth}
+                  active={scene === 'contact'}
+                />
+              </>
+            )}
+          </Journey>
         </main>
       </div>
     </div>

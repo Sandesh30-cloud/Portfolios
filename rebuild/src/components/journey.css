@@ -3,7 +3,6 @@ main {
 }
 .journey {
   position: relative;
-  height: calc(var(--screen) * 6.9);
 }
 .mark {
   position: absolute;
@@ -29,7 +28,7 @@ main {
   --fly: 0;
   --hall: 0;
   --cracks: 0;
-  --tape: 0;
+  --push: 0;
   --approach: 0;
   --unlock: 0;
   --inside: 0;
@@ -39,7 +38,6 @@ main {
 .desert,
 .sky-layer,
 .sunrise,
-.film,
 .portal,
 .showroom,
 .hall,
@@ -93,10 +91,15 @@ main {
   }
 }
 .stage .crystal {
-  left: calc(var(--cx) + (94.2% - var(--cx)) * var(--fly));
-  top: calc(var(--cy) + (23% - var(--cy)) * var(--fly));
+  left: var(--cx);
+  top: var(--cy);
   height: var(--ch);
-  transform: translate(-50%, -50%) scale(calc(1 - var(--fly) * 0.7));
+  transform: translate3d(
+      calc(-50% - 3vw * var(--push)),
+      calc(-50% - 31svh * var(--fly)),
+      0
+    )
+    scale(calc(1 + var(--push) * 0.1));
   overflow: visible;
 }
 .crystal:after {
@@ -135,7 +138,7 @@ main {
   width: 1px;
   height: 1px;
   pointer-events: none;
-  opacity: calc(1 - var(--fly) * 2);
+  opacity: calc(1 - var(--push) * 2);
 }
 .reflection:before {
   content: '';
@@ -213,10 +216,26 @@ main {
   opacity: 1;
   transition-duration: 3s;
 }
-.film {
-  opacity: var(--tape);
+
+.motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
   pointer-events: none;
+  z-index: 3;
 }
+.stage .landscape,
+.stage .sky-layer {
+  transform-origin: 52% 53%;
+  transform: scale(calc(1 + var(--push) * 1.18));
+}
+.stage .landscape {
+  opacity: calc(1 - var(--push) * 0.7);
+}
+
 .portal {
   opacity: calc(var(--hall) * (1 - var(--depart)));
   pointer-events: none;
@@ -252,7 +271,9 @@ main {
   left: 65%;
   top: 36%;
   translate: -50% -50%;
-  opacity: var(--inside);
+  opacity: var(--reveal);
+  transform: translate3d(calc(-24% * (1 - var(--unlock))), 0, 0)
+    scale(calc(0.72 + 0.28 * var(--unlock)));
 }
 .hologram canvas {
   width: 100%;
@@ -265,8 +286,7 @@ main {
   transform: translateX(calc(var(--unlock) * 7vw))
     scale(
       calc(
-        0.94 + var(--approach) * 0.06 + var(--unlock) * 1.02 + var(--depart) *
-          1.8
+        1.6 - var(--approach) * 0.6 + var(--unlock) * 1.02 + var(--depart) * 1.8
       )
     );
   transform-origin: 46% 50%;
@@ -431,7 +451,8 @@ main {
   left: 25%;
   width: min(46vw, 610px);
   text-shadow: 0 3px 15px black;
-  animation: from-below 0.55s both;
+  opacity: calc(1 - var(--switch));
+  transform: translateY(calc(12px * var(--switch)));
 }
 .project-info h2 {
   font-size: clamp(30px, 3.1vw, 64px);
@@ -463,7 +484,8 @@ main {
   background: #fff9db;
   position: absolute;
   top: 0;
-  left: calc(16.667% + 66.666% * var(--cursor));
+  left: 16.667%;
+  transform: translate3d(calc(var(--cursor) * 44.666vw), 0, 0);
   border-radius: 50%;
   translate: -50% -50%;
   box-shadow:
@@ -539,14 +561,19 @@ dialog.case {
   }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  main {
-    --screen: max(680px, 100svh);
-  }
   .stage {
     --cx: calc(58% + 2svh);
     --cy: 60.8%;
     --ch: 29%;
     --water: 78.5%;
+  }
+  .stage .crystal {
+    transform: translate3d(
+        calc(-50% + 8vw * var(--push)),
+        calc(-50% - 31svh * var(--fly) - 24svh * var(--push)),
+        0
+      )
+      scale(calc(1 + var(--push) * 0.94));
   }
   .sunrise {
     background:
@@ -563,7 +590,7 @@ dialog.case {
   .hall {
     width: 180%;
     left: -40%;
-    transform: scale(calc(0.9 + var(--approach) * 0.1 + var(--unlock) * 0.6));
+    transform: scale(calc(1.24 - var(--approach) * 0.24 + var(--unlock) * 0.6));
     transform-origin: 50% 50%;
   }
   .door-intro {
@@ -603,7 +630,40 @@ dialog.case {
     top: 84%;
     transform: skewY(2deg);
   }
+  .reel:before {
+    transform: translate3d(calc(var(--cursor) * 61.333vw), 0, 0);
+  }
   .reel a {
     font-size: clamp(11px, 2.8vw, 16px);
   }
+}
+
+.tour {
+  position: absolute;
+  right: 4.3%;
+  bottom: max(18px, 4svh);
+  z-index: 4;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 24px;
+  border: 1px solid #eef2ff46;
+  background: #03071178;
+  color: #f2f4ff;
+  font-size: 12px;
+  gap: 9px;
+  transition:
+    background 0.3s,
+    transform 0.4s;
+}
+.tour:hover,
+.tour:focus-visible {
+  background: #071127dc;
+}
+.stage[data-phase='contact'] .tour {
+  transform: translateY(-52px);
+}
+.stage:not([data-phase='home'])
+  :is(.mist, .reflection i, .guide-light:before, .sky-stars i),
+.stage:not([data-phase='gate']) .embers i {
+  animation-play-state: paused;
 }
