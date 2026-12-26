@@ -50,14 +50,39 @@ const timing = [
   [43.5, 20.32],
   [46, anchors.contact],
 ];
+// Ease only the changes in camera speed. Long shots run at a steady pace
+// and each shared knot has the same velocity on both sides.
+const speeds = timing.slice(1).map(([end, to], i) => {
+  const [start, from] = timing[i];
+  return (to - from) / (end - start);
+});
+function knotSpeed(i) {
+  const a = speeds[i - 1];
+  const b = speeds[i];
+  return a && b ? (2 * a * b) / (a + b) : 0;
+}
+const tourSegments = timing.slice(1).map(([end, to], i) => {
+  const [start, from] = timing[i];
+  const duration = end - start;
+  const ramp = Math.min(0.18, duration / 3);
+  const enter = knotSpeed(i);
+  const exit = knotSpeed(i + 1);
+  // The two ramps cover half their distance at each bordering speed.
+  const speed = (to - from - ((enter + exit) * ramp) / 2) / (duration - ramp);
+  return { start, end, from, to, enter, exit, speed, ramp };
+});
 function tourPosition(seconds) {
-  for (let i = 1; i < timing.length; i++) {
-    const [end, to] = timing[i];
-    if (seconds > end) continue;
-    const [start, from] = timing[i - 1];
-    return from + ((to - from) * (seconds - start)) / (end - start);
+  const segment = tourSegments.find(({ end }) => seconds <= end);
+  if (!segment) return anchors.contact;
+  const { start, end, from, to, enter, exit, speed, ramp } = segment;
+  // Integral of smoothstep velocity over the first or last part of a shot.
+  function advance(time, initial) {
+    const t = time / ramp;
+    return time * (initial + (speed - initial) * t * t * (1 - t / 2));
   }
-  return anchors.contact;
+  if (seconds - start < ramp) return from + advance(seconds - start, enter);
+  if (end - seconds < ramp) return to - advance(end - seconds, exit);
+  return from + speed * (seconds - start) + ((enter - speed) * ramp) / 2;
 }
 function phase(p) {
   if (p < 0.21) return 'home';
@@ -96,6 +121,7 @@ export default function useJourney(stage, screen, paused, cue) {
       origin = 0,
       y,
       velocity = 0,
+      fragment = anchors[location.hash.slice(1)],
       target,
       previous,
       activeIndex,
@@ -174,30 +200,37 @@ export default function useJourney(stage, screen, paused, cue) {
 
     function tick(now) {
       frame = 0;
-      // Analytical critically damped spring. Reset the clock on wake so a
-      // long pause never turns the first wheel event into a large step.
-      const dt = last ? Math.min(48, Math.max(0, now - last)) : 1000 / 60;
+      // Use a short first step when waking from idle, including on 120 Hz screens.
+      const dt = last ? Math.min(40, Math.max(0, now - last)) : 1000 / 120;
       last = now;
       if (travel) {
         travel.elapsed += dt;
         const t = clamp(travel.elapsed / travel.duration);
+        // These paths are already eased. Use their subpixel positions directly
+        // so native scroll rounding and the hand-scroll spring can't add lag.
         target = travel.tour
           ? tourPosition(travel.elapsed / 1000)
           : travel.from + (travel.to - travel.from) * t * t * (3 - 2 * t);
+        y = target;
+        velocity = 0;
         window.scrollTo({ top: origin + target * height, behavior: 'instant' });
         if (t === 1) {
           if (travel.tour) setTouring(false);
           travel = null;
         }
-      }
-      const distance = y - target;
-      const decay = Math.exp(-dt / 63);
-      const slope = velocity + distance / 63;
-      y = target + (distance + slope * dt) * decay;
-      velocity = (velocity - (slope * dt) / 63) * decay;
-      if (Math.abs(y - target) < 0.00015 && Math.abs(velocity) < 0.00001) {
-        y = target;
-        velocity = 0;
+      } else {
+        // A critically damped spring follows small trackpad deltas closely.
+        // Increase its time constant for coarse wheel ticks and rapid flings.
+        const distance = y - target;
+        const tau = 18 + 65 * Math.abs(distance) ** (2 / 3);
+        const decay = Math.exp(-dt / tau);
+        const slope = velocity + distance / tau;
+        y = target + (distance + slope * dt) * decay;
+        velocity = (velocity - (slope * dt) / tau) * decay;
+        if (distance * (y - target) <= 0 || Math.abs(y - target) < 0.0001) {
+          y = target;
+          velocity = 0;
+        }
       }
       draw();
       if (travel || y !== target) frame = requestAnimationFrame(tick);
@@ -205,11 +238,17 @@ export default function useJourney(stage, screen, paused, cue) {
     }
     function update() {
       if (travel) return;
-      target = Math.max(
+      const next = Math.max(
         0,
         Math.min(anchors.contact, (window.scrollY - origin) / height),
       );
-      if (y === undefined || !motion || Math.abs(target - y) > 4.4) {
+      // Follow direct fragment navigation immediately, including the initial
+      // scrollIntoView after mount. Continuous gestures can cross many scenes.
+      const jumped =
+        Math.abs(next - target) > 4.4 || Math.abs(next - fragment) * height < 1;
+      if (target !== undefined && target !== next) fragment = undefined;
+      target = next;
+      if (y === undefined || !motion || jumped) {
         y = target;
         velocity = 0;
         draw();
@@ -284,6 +323,14 @@ export default function useJourney(stage, screen, paused, cue) {
     resize.observe(node);
     measure();
     window.addEventListener('scroll', update, options);
+    window.addEventListener(
+      'hashchange',
+      () => {
+        fragment = anchors[location.hash.slice(1)];
+        update();
+      },
+      options,
+    );
     for (const name of [
       'wheel',
       'touchstart',
