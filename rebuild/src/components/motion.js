@@ -1,3 +1,6 @@
+import frameTimes from './frameTimes.json';
+import { createRenderer, loadFlow } from './interpolation';
+
 // Each file is a sequence of independently decodable WebP frames. Keeping the
 // compressed frames together avoids hundreds of requests and video seek delays.
 const shots = [
@@ -18,8 +21,8 @@ const shots = [
   {
     name: 'clouds',
     start: 7,
-    first: 7.17,
-    last: 8.66,
+    first: 7.1,
+    last: 8.7,
     end: 8.77,
     fadeIn: 0.17,
     fadeOut: 0.11,
@@ -113,80 +116,139 @@ async function loadFrames(name, signal) {
   return frames;
 }
 
+// Time is proportional to the motion actually captured between poses. The
+// screen recording sometimes advances by three source poses on one tick.
+export function sampleAt(times, progress) {
+  const q = progress * 65535;
+  let a = 0,
+    b = times.length - 1;
+  while (b - a > 1) {
+    const i = (a + b) >> 1;
+    if (times[i] <= q) a = i;
+    else b = i;
+  }
+  return a + (q - times[a]) / (times[b] - times[a]);
+}
+
 export function createMotion(canvas) {
-  const ctx = canvas.getContext('2d', { alpha: false });
   const aborter = new AbortController();
   const loaded = new Map();
   const cache = new Map();
   const decoding = new Set();
+  const renderer = createRenderer(canvas, () => {
+    drawn = null;
+    paint();
+  });
+  const mobile = matchMedia('(max-width:760px)').matches;
+  const limit = mobile ? 10 : 16;
   let current,
-    position = 0,
+    sample = 0,
     direction = 1,
     opacity = 0,
     requested = 0,
     drawn;
-  const limit = matchMedia('(max-width: 760px)').matches ? 7 : 12;
+  let warm,
+    focusSample = 0;
 
   function preload(shot) {
     if (loaded.has(shot)) return;
-    loaded.set(shot, null);
+    const asset = { times: frameTimes[shot.name] };
+    loaded.set(shot, asset);
     loadFrames(shot.name, aborter.signal)
       .then((frames) => {
         if (aborter.signal.aborted) return;
-        loaded.set(shot, frames);
-        if (shot === current) prepare();
+        if (frames.length !== asset.times.length)
+          throw Error('Mismatched motion timing');
+        asset.frames = frames;
+        if (warm) {
+          planWindow();
+          prepare();
+        }
       })
       .catch((error) => {
-        // Slow connections and unavailable files still have the live scene underneath.
         if (!aborter.signal.aborted)
           console.warn('Skipped transition', shot.name, error);
       });
+    if (renderer.interpolate) {
+      loadFlow(shot.name, aborter.signal)
+        .then((flow) => {
+          if (aborter.signal.aborted || flow.count !== asset.times.length - 1)
+            return;
+          asset.flow = flow;
+          if (shot === current) {
+            drawn = null;
+            queuePaint();
+          }
+        })
+        .catch(() => {
+          // Timing correction also works without motion fields.
+        });
+    }
+  }
+
+  function queuePaint() {
+    if (!requested)
+      requested = requestAnimationFrame(() => {
+        requested = 0;
+        paint();
+      });
   }
   function paint() {
-    const frames = loaded.get(current);
-    if (!frames) return;
-    const x = position * (frames.length - 1);
-    const lo = Math.floor(x);
-    const a = cache.get(frames[lo]),
-      b = cache.get(frames[lo + 1]);
+    const asset = loaded.get(current);
+    if (!asset?.frames) return;
+    const lo = Math.floor(sample);
+    const a = cache.get(asset.frames[lo]);
+    const b = cache.get(asset.frames[lo + 1]);
     if (!a && !b) return;
-    const key = current.name + ':' + (a && b ? x : a ? lo : lo + 1);
-    if (drawn !== key) {
+    const pose = a && b ? sample : a ? lo : lo + 1;
+    if (drawn !== pose) {
       const frame = a || b;
       if (canvas.width !== frame.width || canvas.height !== frame.height) {
         canvas.width = frame.width;
         canvas.height = frame.height;
       }
-      ctx.drawImage(frame, 0, 0);
-      if (a && b && x > lo) {
-        ctx.globalAlpha = x - lo;
-        ctx.drawImage(b, 0, 0);
-        ctx.globalAlpha = 1;
-      }
-      drawn = key;
+      renderer.draw(
+        frame,
+        a && b ? b : null,
+        pose - Math.floor(pose),
+        asset.flow,
+        lo,
+      );
+      drawn = pose;
     }
     canvas.style.opacity = opacity;
   }
+
+  // The sand and footsteps share a cut. Decode across that file boundary
+  // just as we would when passing between adjacent frames of the same shot.
+  const offsets = [0, 1, -1, 2, -2, 3, 4, 5, 6, 7, -3, 8].slice(
+    0,
+    mobile ? 9 : 12,
+  );
+  const wanted = new Set();
+  const failed = new WeakSet();
+  function planWindow() {
+    wanted.clear();
+    const frames = loaded.get(warm)?.frames;
+    if (!frames) return;
+    const i = shots.indexOf(warm);
+    const before = shots[i - 1],
+      after = shots[i + 1];
+    for (const offset of offsets) {
+      const index = focusSample + direction * offset;
+      let blob = frames[index];
+      if (index < 0 && before?.end === warm.start)
+        blob = loaded.get(before)?.frames?.at(index);
+      if (index >= frames.length && after?.start === warm.end)
+        blob = loaded.get(after)?.frames?.[index - frames.length];
+      if (blob) wanted.add(blob);
+    }
+  }
   function prepare() {
-    const shot = current;
-    const frames = loaded.get(shot);
-    if (!frames || aborter.signal.aborted) return;
-    const center = Math.round(position * (frames.length - 1));
-    // Decode the nearest samples first, then look ahead in the direction of travel.
-    const order = [
-      0,
-      direction,
-      -direction,
-      2 * direction,
-      -2 * direction,
-      3 * direction,
-      4 * direction,
-      5 * direction,
-    ].slice(0, limit);
-    for (const offset of order) {
+    if (aborter.signal.aborted) return;
+    for (const blob of wanted) {
       if (decoding.size >= 3) break;
-      const blob = frames[center + offset];
-      if (!blob || cache.has(blob) || decoding.has(blob)) continue;
+      if (cache.has(blob) || decoding.has(blob) || failed.has(blob)) continue;
       decoding.add(blob);
       createImageBitmap(blob)
         .then((bitmap) => {
@@ -196,36 +258,23 @@ export function createMotion(canvas) {
           }
           cache.set(blob, bitmap);
           if (cache.size > limit) {
-            // A pending decode can finish after the user has reversed direction.
-            // Evict the sample furthest from the *current* camera position.
-            const live = loaded.get(current);
-            let candidate,
-              furthest = -1;
-            for (const old of cache.keys()) {
-              const i = live?.indexOf(old) ?? -1;
-              const distance =
-                i === -1
-                  ? Infinity
-                  : Math.abs(
-                      i - Math.round(position * (live.length - 1)) - direction,
-                    );
-              if (distance > furthest) {
-                candidate = old;
-                furthest = distance;
-              }
+            for (const [old, image] of cache) {
+              if (wanted.has(old)) continue;
+              image.close();
+              cache.delete(old);
+              break;
             }
-            cache.get(candidate).close();
-            cache.delete(candidate);
           }
-          if (!requested && current === shot)
-            requested = requestAnimationFrame(() => {
-              requested = 0;
-              paint();
-            });
+          const frames = loaded.get(current)?.frames;
+          if (
+            frames &&
+            (blob === frames[Math.floor(sample)] ||
+              blob === frames[Math.ceil(sample)])
+          )
+            queuePaint();
         })
         .catch(() => {
-          loaded.set(shot, null);
-          if (current === shot) canvas.style.opacity = 0;
+          failed.add(blob);
         })
         .finally(() => {
           decoding.delete(blob);
@@ -233,8 +282,12 @@ export function createMotion(canvas) {
         });
     }
   }
+
+  let previous = 0;
   return {
     update(p) {
+      if (p !== previous) direction = p > previous ? 1 : -1;
+      previous = p;
       const shot = shots.find((s) => p >= s.start && p < s.end);
       if (shot !== current) {
         if (
@@ -248,25 +301,39 @@ export function createMotion(canvas) {
       for (const s of shots) {
         if (p >= s.start - 2.25 && p < s.end + 0.9) preload(s);
       }
+      // Decode before the first visible tick, including on reverse entry.
+      warm =
+        shot ||
+        shots.find((s) =>
+          direction > 0
+            ? p >= s.start - 0.62 && p < s.start
+            : p > s.end && p <= s.end + 0.48,
+        );
+      if (!warm) {
+        wanted.clear();
+        return;
+      }
+      const first = warm.first ?? warm.start,
+        last = warm.last ?? warm.end;
+      const amount = Math.min(1, Math.max(0, (p - first) / (last - first)));
+      sample = sampleAt(frameTimes[warm.name], amount);
+      focusSample = Math.round(sample);
+      planWindow();
+      prepare();
       if (!shot) return;
-      const first = shot.first ?? shot.start;
-      const last = shot.last ?? shot.end;
-      const next = Math.min(1, Math.max(0, (p - first) / (last - first)));
-      direction = next >= position ? 1 : -1;
-      position = next;
       const mix = Math.min(
         1,
         shot.fadeIn ? (p - shot.start) / shot.fadeIn : 1,
         shot.fadeOut ? (shot.end - p) / shot.fadeOut : 1,
       );
       opacity = mix * mix * (3 - 2 * mix);
-      canvas.style.objectPosition = focus(shot.track, next) + '% center';
-      prepare();
+      canvas.style.objectPosition = focus(shot.track, amount) + '% center';
       paint();
     },
     destroy() {
       aborter.abort();
       cancelAnimationFrame(requested);
+      renderer.destroy();
       for (const image of cache.values()) image.close();
       cache.clear();
       loaded.clear();
