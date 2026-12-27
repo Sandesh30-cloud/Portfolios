@@ -187,29 +187,38 @@ export function createMotion(canvas) {
   }
 
   function queuePaint() {
-    if (!requested)
+    if (!requested && !document.hidden)
       requested = requestAnimationFrame(() => {
         requested = 0;
         paint();
       });
   }
   function paint() {
+    // Fades follow the camera even if the next bitmap is still decoding.
+    // Otherwise an old opaque frame can cover the incoming live scene.
+    canvas.style.opacity = current && drawn != null ? opacity : 0;
     const asset = loaded.get(current);
     if (!asset?.frames) return;
     const lo = Math.floor(sample);
     const a = cache.get(asset.frames[lo]);
     const b = cache.get(asset.frames[lo + 1]);
-    if (!a && !b) return;
-    const pose = a && b ? sample : a ? lo : lo + 1;
+    const complete = a && b;
+    const fallback = direction > 0 ? a : b || (sample === lo ? a : null);
+    if (!complete && !fallback) return;
+    const pose = complete ? sample : fallback === a ? lo : lo + 1;
+    // Never show a future pose then step backward when its missing partner
+    // finishes decoding. Keep the last pose until motion can continue in the
+    // current direction; this also works when scrubbing the sequence backward.
+    if (drawn != null && direction * (pose - drawn) < 0) return;
     if (drawn !== pose) {
-      const frame = a || b;
+      const frame = complete ? a : fallback;
       if (canvas.width !== frame.width || canvas.height !== frame.height) {
         canvas.width = frame.width;
         canvas.height = frame.height;
       }
       renderer.draw(
         frame,
-        a && b ? b : null,
+        complete ? b : null,
         pose - Math.floor(pose),
         asset.flow,
         lo,
@@ -250,7 +259,7 @@ export function createMotion(canvas) {
     }
   }
   function prepare() {
-    if (aborter.signal.aborted) return;
+    if (aborter.signal.aborted || document.hidden) return;
     for (const blob of wanted) {
       if (decoding.size >= 3) break;
       if (cache.has(blob) || decoding.has(blob) || failed.has(blob)) continue;
@@ -288,6 +297,17 @@ export function createMotion(canvas) {
     }
   }
 
+  function visibility() {
+    if (document.hidden) {
+      cancelAnimationFrame(requested);
+      requested = 0;
+    } else {
+      planWindow();
+      prepare();
+      queuePaint();
+    }
+  }
+  document.addEventListener('visibilitychange', visibility);
   let previous = 0;
   return {
     update(p) {
@@ -337,6 +357,7 @@ export function createMotion(canvas) {
     },
     destroy() {
       aborter.abort();
+      document.removeEventListener('visibilitychange', visibility);
       cancelAnimationFrame(requested);
       renderer.destroy();
       for (const image of cache.values()) image.close();

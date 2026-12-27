@@ -112,13 +112,13 @@ function Portal({ scene, index, position, paused, cue }) {
         <div>
           <small>Selected projects</small>
           <h2>
-            Three projects.
+            Intelligence,
             <br />
-            Three worlds.
+            put to work.
           </h2>
           <p>
-            Explore my work in AI research, financial analytics, and computer
-            vision.
+            Research agents. Market analytics. Edge vision.
+            Three systems I designed and built.
           </p>
         </div>
         <a className="outline" href="#work-1">
@@ -130,6 +130,10 @@ function Portal({ scene, index, position, paused, cue }) {
           <small>{categories[index]}</small>
           <h2>{titles[index]}</h2>
           <p>{descriptions[index]}</p>
+          <p className="project-outcome">{projects[index].outcome}</p>
+          <ul className="project-stack" aria-label="Built with">
+            {projects[index].previewStack.map((tool) => <li key={tool}>{tool}</li>)}
+          </ul>
           <div className="project-actions">
             <button
               className="outline"
@@ -215,18 +219,24 @@ export default function Journey({ paused, cue, entered, children }) {
             }}
           />
           <div className="intro">
+            <span className="intro-eyebrow">AI Solutions & Automation Engineer</span>
             <h1>
               AI agents and
               <br />
               computer vision.
             </h1>
             <p>
-              I’m Sandesh Yesane, an AI engineer in Mumbai.
-              <br />I build research agents and on-device vision systems.
+              I’m Sandesh Yesane, based in Mumbai.
+              <br />Building agent workflows at Singhania Enterprises.
+              <br />From language models to real-time edge intelligence.
             </p>
             <div className="actions">
               <a href="#projects">View work</a>
-              <a href="#contact">Get in touch</a>
+              <a href="/Sandesh-Yesane-Resume.pdf" target="_blank" rel="noreferrer">View résumé</a>
+            </div>
+            <div className="intro-proof" aria-label="Selected project outcomes">
+              <span><strong>4</strong> research agents</span>
+              <span><strong>70%</strong> less calibration time</span>
             </div>
           </div>
           <Guide cue={cue} paused={busy || idle} />

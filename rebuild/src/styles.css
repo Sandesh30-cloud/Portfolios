@@ -742,19 +742,118 @@ footer a:hover,
   background: url(/motion/threshold.webp) 60% center / cover;
 }
 .history {
-  width: min(40vw, 710px);
+  width: min(44vw, 760px);
   opacity: var(--experience);
   transform: translate3d(0, calc(40px * (1 - var(--experience))), 0);
   text-shadow: 0 1px 10px #020309;
   font-size: clamp(14px, 1.05vw, 24px);
 }
-.career-list { margin-bottom: 16px; }
-.career-list summary { padding: 9px 0; font-size: clamp(16px, 1.4vw, 22px); }
-.career-list summary span { display: grid; gap: 4px; }
-.career-list summary small { font-size: 11px; font-weight: 400; color: #b5c1d5; letter-spacing: .04em; }
-.career-list ul { margin: 12px 0 16px; }
-.career-list h3 { font-size: clamp(16px, 1.3vw, 23px); margin-top: 12px; }
-.career-list details { border-bottom: 1px solid #b4d1ff30; }
+.career-list {
+  margin-bottom: 16px;
+}
+.career-list article {
+  border-top: 1px solid #b4d1ff30;
+  padding: 16px 0;
+}
+.career-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  color: #c5d3e7;
+  font-size: clamp(12px, 1vw, 18px);
+}
+.career-meta small {
+  color: #a9b6cc;
+  font-size: .88em;
+}
+.career-list h3 {
+  font-size: clamp(17px, 1.45vw, 25px);
+  margin: 7px 0;
+  line-height: 1.3;
+}
+.career-list p {
+  font-size: clamp(13px, 1.05vw, 19px);
+  line-height: 1.55;
+}
+.credentials summary {
+  font-size: clamp(14px, 1.1vw, 20px);
+  gap: 12px;
+}
+.credentials summary span {
+  margin-left: auto;
+  color: #a9b6cc;
+  font-size: .85em;
+}
+.section-kicker {
+  display: block;
+  margin-bottom: 14px;
+  color: #c8d4e8;
+  font-size: clamp(10px, .85vw, 15px);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.impact-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  border-top: 1px solid #b4d1ff38;
+  border-bottom: 1px solid #b4d1ff38;
+  padding: 18px 0;
+  margin: 24px 0;
+}
+.impact-stats dt {
+  font-size: clamp(27px, 2.5vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+.impact-stats dd {
+  margin: 6px 0 0;
+  max-width: 150px;
+  font-size: clamp(11px, .95vw, 16px);
+  line-height: 1.45;
+  color: #c6d4e8;
+}
+.bio .education-note h3 {
+  margin: 0 0 5px;
+  font-size: clamp(18px, 1.5vw, 25px);
+}
+.bio .education-note p {
+  font-size: clamp(12px, 1vw, 18px);
+  line-height: 1.5;
+  margin: 0 0 4px;
+}
+.education-note > span {
+  font-size: 12px;
+  color: #bbc9df;
+}
+.capability-list article {
+  border-top: 1px solid #b4d1ff38;
+  padding: 14px 0;
+}
+.capability-list h3 {
+  font-size: clamp(18px, 1.55vw, 28px);
+  margin: 0 0 5px;
+}
+.capability-list p {
+  font-size: clamp(13px, 1.05vw, 19px);
+  line-height: 1.5;
+  margin: 0 0 7px;
+}
+.capability-list article > span {
+  display: block;
+  color: #afc7e8;
+  font-size: clamp(11px, .85vw, 16px);
+  line-height: 1.6;
+}
+.complete-toolkit summary {
+  font-size: clamp(14px, 1.1vw, 20px);
+  padding: 12px 0;
+}
+.toolkit-group h3 {
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
 .history ul {
   margin: 16px 0 24px;
   padding-left: 18px;
@@ -954,7 +1053,7 @@ footer a:hover,
       linear-gradient(transparent 14%, #0207107a 31%, #020710ed 63%),
       url(/motion/threshold.webp) 63% top/auto 51% no-repeat,
       #010610;
-    padding-top: 34svh;
+    padding-top: 30svh;
   }
   .history {
     width: 100%;
@@ -1041,4 +1140,33 @@ footer a:hover,
     right: 17%;
     font-size: 11px;
   }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .bio .section-kicker,
+  .skill-list .section-kicker {
+    margin-bottom: 10px;
+    font-size: 10px;
+  }
+  .bio p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  .impact-stats {
+    gap: 12px;
+    margin: 18px 0;
+    padding: 14px 0;
+  }
+  .impact-stats dt { font-size: 28px; }
+  .impact-stats dd { font-size: 10px; }
+  .capability-list article { padding: 11px 0; }
+  .capability-list h3 { font-size: 17px; }
+  .capability-list p { font-size: 13px; margin-bottom: 5px; }
+  .capability-list article > span { font-size: 11px; }
+  .skill-list .complete-toolkit summary { font-size: 14px; padding: 12px 0; }
+  .career-list article { padding: 12px 0; }
+  .career-meta { font-size: 12px; gap: 3px 12px; }
+  .history .career-list h3 { font-size: 17px; margin: 6px 0; }
+  .career-list p { font-size: 13px; }
 }

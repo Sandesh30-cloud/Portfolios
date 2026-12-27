@@ -279,20 +279,28 @@ export default function App() {
                   aria-label="About me"
                 >
                   <div className="bio">
+                    <span className="section-kicker">Mumbai, India · AI engineer</span>
                     <h2>Behind the work.</h2>
                     <p>
                       I’m an AI Solutions & Automation Engineer at Singhania
-                      Enterprises, building AI agents that connect teams,
-                      internal tools, and data.
+                      Enterprises. I turn repetitive processes into agent
+                      workflows connected to internal tools, APIs, and data.
                     </p>
                     <p>
-                      My work spans four-agent research pipelines, full-stack
-                      analytics, and AquaSense Edge: an IoT system where
-                      AprilTag measurement cut calibration time by 70%.
+                      My work brings language models, machine learning, and
+                      computer vision into practical applications — from
+                      research reports to analytics and aquaculture monitoring.
                     </p>
-                    <h3>B.E. Computer Engineering</h3>
-                    Vidyavardhini’s College of Engineering and Technology · May
-                    2026 · CGPA 7.47/10
+                    <dl className="impact-stats">
+                      <div><dt>4</dt><dd>Coordinated research agents</dd></div>
+                      <div><dt>70%</dt><dd>Less calibration time with AprilTag</dd></div>
+                      <div><dt>5+</dt><dd>Aquaculture parameters monitored</dd></div>
+                    </dl>
+                    <div className="education-note">
+                      <h3>B.E. Computer Engineering</h3>
+                      <p>Vidyavardhini’s College of Engineering and Technology</p>
+                      <span>May 2026 · CGPA 7.47/10</span>
+                    </div>
                     <div className="links">
                       <a href={resume} {...external}>
                         <FileText size={18} /> View résumé
@@ -313,13 +321,34 @@ export default function App() {
                     paused={paused || !entered || scene !== 'skills'}
                   />
                   <div className="skill-list">
-                    <h2>Skills.</h2>
-                    {Object.entries(skills).map(([name, items], i) => (
-                      <details name="skill" key={name} open={i === 1}>
-                        <summary>{name}</summary>
-                        <Tags items={items} />
-                      </details>
-                    ))}
+                    <span className="section-kicker">What I bring to a project</span>
+                    <h2>Models to systems.</h2>
+                    <div className="capability-list">
+                      <article>
+                        <h3>AI agents & retrieval</h3>
+                        <p>Multi-agent workflows, RAG, and tools that connect models to data.</p>
+                        <span>LangChain · LlamaIndex · ChromaDB</span>
+                      </article>
+                      <article>
+                        <h3>Machine learning & vision</h3>
+                        <p>Feature engineering, model evaluation, and inference at the edge.</p>
+                        <span>PyTorch · TensorFlow · scikit-learn · AprilTag</span>
+                      </article>
+                      <article>
+                        <h3>Full-stack applications</h3>
+                        <p>APIs, interactive dashboards, and the infrastructure around them.</p>
+                        <span>Python · FastAPI · Next.js · SQL · Docker · AWS</span>
+                      </article>
+                    </div>
+                    <details className="complete-toolkit">
+                      <summary>Explore the full toolkit</summary>
+                      {Object.entries(skills).map(([name, items]) => (
+                        <div className="toolkit-group" key={name}>
+                          <h3>{name}</h3>
+                          <Tags items={items} />
+                        </div>
+                      ))}
+                    </details>
                     <div className="links">
                       {githubRepos.map((r) => (
                         <a key={r.name} {...external} href={r.url}>
@@ -340,25 +369,28 @@ export default function App() {
                       Experience<span>.</span>
                     </h2>
                     <div className="career-list">
-                      {experienceHistory.map((job, i) => (
-                        <details name="career" key={job.org} open={i === 0}>
-                          <summary>
-                            <span>{job.org}<small>{job.period}</small></span>
-                          </summary>
+                      {experienceHistory.map((job) => (
+                        <article key={job.org}>
+                          <div className="career-meta">
+                            <span>{job.org}</span>
+                            <small>{job.period}</small>
+                          </div>
                           <h3>{job.role}</h3>
-                          <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
-                        </details>
+                          <p>{job.summary}</p>
+                        </article>
                       ))}
                     </div>
-                    <h3>Certifications</h3>
-                    <div className="links">
-                      {certifications.map((c) => (
-                        <a key={c.title} {...external} href={c.url}>
-                          {c.title}
-                          <ArrowUpRight />
-                        </a>
-                      ))}
-                    </div>
+                    <details className="credentials">
+                      <summary>Certifications <span>AWS · IBM · Udemy</span></summary>
+                      <div className="links">
+                        {certifications.map((c) => (
+                          <a key={c.title} {...external} href={c.url}>
+                            {c.title}
+                            <ArrowUpRight />
+                          </a>
+                        ))}
+                      </div>
+                    </details>
                   </div>
                 </section>
                 <section

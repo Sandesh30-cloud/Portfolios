@@ -200,6 +200,10 @@ export default function useJourney(stage, screen, paused, cue) {
 
     function tick(now) {
       frame = 0;
+      if (document.hidden) {
+        last = 0;
+        return;
+      }
       // Use a short first step when waking from idle, including on 120 Hz screens.
       const dt = last ? Math.min(40, Math.max(0, now - last)) : 1000 / 120;
       last = now;
@@ -265,6 +269,18 @@ export default function useJourney(stage, screen, paused, cue) {
         window.scrollTo({ top: origin + target * height, behavior: 'instant' });
       }
       update();
+    }
+    function visibility() {
+      // Pause the animation clock while the tab is hidden. Resuming should
+      // continue the same pose, without a delayed 40 ms camera step.
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      if (!document.hidden) {
+        update();
+        if (!frame && (travel || y !== target))
+          frame = requestAnimationFrame(tick);
+      }
     }
     function stop(event) {
       if (!travel) return;
@@ -348,6 +364,7 @@ export default function useJourney(stage, screen, paused, cue) {
     ])
       window.addEventListener(name, stop, options);
     document.addEventListener('click', follow, { signal: events.signal });
+    document.addEventListener('visibilitychange', visibility, options);
     return () => {
       events.abort();
       resize.disconnect();
