@@ -1,6 +1,8 @@
 export const projects = [
   {
     title: 'AgenticResearch',
+    outcome: '4 coordinated agents · Search, read, write, and critique',
+    previewStack: ['Python', 'LangChain', 'Tavily', 'Streamlit'],
     summary:
       'A multi-agent AI research platform that autonomously searches the web, extracts content, generates structured research reports, and evaluates report quality using specialized AI agents.',
     points: [
@@ -25,122 +27,82 @@ export const projects = [
 
   {
     title: 'StockAnalyzer',
-    summary:
-      'A stock comparison and financial analysis platform that helps retail investors evaluate company fundamentals, compare key financial metrics, and make data-driven investment decisions.',
+    outcome: 'SMA/RSI backtesting · Returns, drawdown, and trade-level results',
+    previewStack: ['Python', 'FastAPI', 'Next.js', 'TypeScript'],
+    summary: 'A full-stack FastAPI and Next.js platform for multi-stock analysis, technical signals, NLP news sentiment, and strategy backtesting.',
     points: [
-      'Developed a unified platform to compare multiple stocks using real-time pricing, financial statements, and key performance metrics.',
-      'Designed interactive dashboards with charts, comparison tables, and investor holding analysis to simplify data-driven decisions.',
-      'Implemented a rule-based recommendation engine for short-term and long-term investment insights based on financial indicators.',
+      'Built SMA20/50 trend analysis, Buy/Sell/Hold signals, and multi-stock comparison dashboards.',
+      'Added NLP news-sentiment classification alongside technical indicators.',
+      'Built a Python SMA/RSI backtesting module reporting returns, maximum drawdown, win rate, and trade-level results.',
     ],
-    stack: [
-      'React (TypeScript)',
-      'Tailwind CSS',
-      'Flask',
-      'Python',
-      'Chart.js',
-      'Recharts',
-      'yfinance',
-      'REST APIs',
-    ],
+    stack: ['Python', 'FastAPI', 'Next.js', 'TypeScript', 'NLP', 'Backtesting'],
     link: 'https://github.com/Sandesh30-cloud/StockAnalyzer',
     live: 'https://stock-analyzer-snowy-five.vercel.app/',
   },
   {
-    title: 'Matsyavan - Industry Sponsored Final Year Project',
+    title: 'AquaSense Edge',
+    outcome: '70% less calibration time · 5+ aquaculture parameters monitored',
+    previewStack: ['ESP32', 'Raspberry Pi', 'AprilTag', 'RNN'],
     summary:
       'Offline-first aquaculture monitoring platform with IoT and edge ML.',
     points: [
-      'Developed real-time monitoring with IoT sensors, local storage, and dashboard visualization.',
-      'Prototyped stereo vision-based fish-length estimation using OpenCV with calibrated dual cameras; transitioned to AprilTag-based measurement to reduce calibration overhead and improve edge inference efficiency.',
-      'Integrated RNN-based temporal analysis and prediction pipeline.',
-      'Deployed Raspberry Pi Zero 2W + ESP32 for edge processing and Raspberry Pi 4 for aggregation.',
+      'Engineered real-time monitoring of 5+ aquaculture parameters using ESP32 and Raspberry Pi, with local storage and a live dashboard.',
+      'Moved fish-length estimation to AprilTag-based measurement, cutting calibration time by 70%.',
+      'Integrated an RNN deep-learning pipeline for early time-series anomaly detection.',
     ],
-    stack: ['Python', 'TypeScript', 'Tailwind CSS', 'OpenCV', 'ML', 'IoT'],
+    stack: ['Python', 'ESP32', 'Raspberry Pi', 'AprilTag', 'ML', 'IoT'],
     link: 'Private repository – project developed in collaboration with industry partner; source code and documentation are not publicly available due to company confidentiality policies.',
   },
 ];
 
-export const experience = {
-  role: 'Web Development Intern',
-  org: 'Prodigy Infotech',
-  period: '2024',
-  points: [
-    'Developed and deployed interactive web pages using HTML, CSS, and JavaScript.',
-    'Implemented responsive front-end designs with cross-browser compatibility and performance optimization.',
-    'Integrated APIs for dynamic content rendering and better user experience.',
-  ],
-};
+export const experienceHistory = [
+  {
+    role: 'AI Solutions & Automation Engineer',
+    org: 'Singhania Enterprises',
+    period: 'Nov 2026 – Present',
+    summary: 'Build AI agent workflows across departments, connecting internal tools, APIs, and databases to automate repetitive processes.',
+    points: [
+      'Design and build AI agent workflows across departments to automate repetitive processes.',
+      'Integrate agents with internal tools, APIs, and databases, and monitor accuracy and reliability.',
+    ],
+  },
+  {
+    role: 'Machine Learning Engineering Intern',
+    org: 'FlyRank AI',
+    period: 'Jul 2026 – Aug 2026 · Remote',
+    summary: 'Engineered search-ranking features and compared three ML classifiers to identify pages needing a content refresh.',
+    points: [
+      'Cleaned and engineered search-ranking features with Python, Pandas, and scikit-learn.',
+      'Compared Logistic Regression, Decision Tree, and Random Forest classifiers to identify pages needing a content refresh.',
+    ],
+  },
+  {
+    role: 'Web Development Intern',
+    org: 'Prodigy Infotech',
+    period: 'Dec 2023 – Jan 2024',
+    summary: 'Built 5+ responsive web applications with REST APIs, optimized across 3+ major browsers and mobile/desktop devices.',
+    points: [
+      'Built and deployed 5+ responsive web applications with HTML, CSS, JavaScript, and REST APIs.',
+      'Optimized responsiveness and API integration across 3+ major browsers and mobile/desktop devices.',
+    ],
+  },
+];
+export const experience = experienceHistory[0];
 
 export const skills = {
-  Languages: ['Python', 'SQL', 'JavaScript', 'TypeScript'],
-
-  'GenAI / LLMs': [
-    'LangChain',
-    'LangGraph',
-    'Google Gemini',
-    'RAG (Retrieval-Augmented Generation)',
-    'Agentic AI',
-    'Multi-Agent Systems',
-    'Prompt Engineering',
-    'Tool Calling',
-    'Function Calling',
-    'Vector Databases',
-    'Embeddings',
-    'AI Agents',
-    'LLM Application Development',
-  ],
-
-  'ML / Data': [
-    'NumPy',
-    'Pandas',
-    'Scikit-learn',
-    'TensorFlow',
-    'Keras',
-    'EDA',
-    'Feature Engineering',
-    'Model Evaluation',
-    'Data Visualization',
-  ],
-
-  Backend: [
-    'Node.js',
-    'Express.js',
-    'REST APIs',
-    'MongoDB',
-    'API Integration',
-    'Authentication',
-  ],
-
-  Tools: [
-    'Git',
-    'GitHub',
-    'Docker',
-    'Linux',
-    'VS Code',
-    'Cursor',
-    'Firebase',
-    'Postman',
-    'Jupyter Notebook',
-    'Jupyter Lab',
-    'Streamlit',
-    'Tavily',
-    'BeautifulSoup',
-    'uv',
-    'Virtual Environments',
-  ],
-
-  Databases: ['MongoDB', 'ChromaDB', 'Vector Databases'],
-
-  IoT: [
-    'Raspberry Pi',
-    'ESP32',
-    'Sensor Integration',
-    'Edge Processing',
-    'Computer Vision',
-  ],
+  Languages: ['Python', 'SQL', 'JavaScript', 'TypeScript', 'C', 'HTML', 'CSS'],
+  'GenAI / LLMs': ['LLMs', 'RAG', 'AI Agents', 'LangChain', 'LlamaIndex', 'Prompt Engineering', 'ChromaDB'],
+  'ML / Data': ['PyTorch', 'TensorFlow', 'Keras', 'scikit-learn', 'Hugging Face', 'NLP', 'NumPy', 'Pandas', 'EDA', 'Feature Engineering', 'Power BI'],
+  'Web / APIs': ['FastAPI', 'Next.js', 'Node.js', 'Express.js', 'Streamlit', 'REST APIs', 'WebSockets'],
+  'Cloud / Databases': ['AWS', 'Docker', 'CI/CD', 'PostgreSQL', 'MySQL', 'MongoDB', 'Firebase', 'Git', 'Linux'],
+  'IoT / Vision': ['Raspberry Pi', 'ESP32', 'AprilTag', 'Computer Vision', 'Edge ML'],
 };
 
 export const certifications = [
+  {
+    title: 'AWS Cloud Practitioner Essentials',
+    url: 'https://drive.google.com/file/d/1Pg8sMs27X3M5N3vP-dVNN0D9i0b5Cm9x/view?usp=sharing',
+  },
   {
     title: 'IBM Data Fundamentals Certification',
     url: 'https://www.credly.com/badges/f7e75bd6-6637-47cd-aa5e-5e5d69e95a7f/public_url',
@@ -159,8 +121,8 @@ export const profiles = [
   },
   {
     label: 'LinkedIn',
-    url: 'https://linkedin.com/in/sandesh-yesane-644396259/',
-    handle: 'sandesh-yesane-644396259',
+    url: 'https://linkedin.com/in/sandeshyesane/',
+    handle: 'sandeshyesane',
   },
   {
     label: 'LeetCode',

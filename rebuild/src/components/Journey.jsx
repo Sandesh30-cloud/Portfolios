@@ -16,7 +16,7 @@ const categories = [
 ];
 const descriptions = [
   'Four AI agents turn a question into a researched report.',
-  'Compare companies through live prices and financial statements.',
+  'Trend signals, news sentiment, and strategy backtesting.',
   'Measure fish and monitor ponds, even without a connection.',
 ];
 function CaseStudy({ index, dialog }) {

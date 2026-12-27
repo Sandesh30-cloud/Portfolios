@@ -222,7 +222,7 @@ export default function useJourney(stage, screen, paused, cue) {
         // A critically damped spring follows small trackpad deltas closely.
         // Increase its time constant for coarse wheel ticks and rapid flings.
         const distance = y - target;
-        const tau = 18 + 65 * Math.abs(distance) ** (2 / 3);
+        const tau = Math.min(95, 18 + 65 * Math.abs(distance) ** (2 / 3));
         const decay = Math.exp(-dt / tau);
         const slope = velocity + distance / tau;
         y = target + (distance + slope * dt) * decay;
@@ -255,8 +255,15 @@ export default function useJourney(stage, screen, paused, cue) {
       } else if (!frame && target !== y) frame = requestAnimationFrame(tick);
     }
     function measure() {
-      height = node.offsetHeight;
+      const nextHeight = node.offsetHeight;
+      const resized = height !== nextHeight && target !== undefined;
+      height = nextHeight;
       origin = node.parentElement.getBoundingClientRect().top + window.scrollY;
+      // Keep the same camera position when rotating a phone or resizing a
+      // window. Reusing the old pixel offset sends the visitor into another shot.
+      if (resized) {
+        window.scrollTo({ top: origin + target * height, behavior: 'instant' });
+      }
       update();
     }
     function stop(event) {

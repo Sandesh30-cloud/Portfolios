@@ -234,6 +234,11 @@ export function createMotion(canvas) {
     const i = shots.indexOf(warm);
     const before = shots[i - 1],
       after = shots[i + 1];
+    // Always decode the exact interpolation pair before speculative frames.
+    // Rounding and reversing used to let look-ahead work delay the visible pose.
+    for (const index of [Math.floor(sample), Math.ceil(sample)]) {
+      if (frames[index]) wanted.add(frames[index]);
+    }
     for (const offset of offsets) {
       const index = focusSample + direction * offset;
       let blob = frames[index];

@@ -19,12 +19,11 @@ import {
   profiles,
   githubRepos,
   certifications,
-  experience,
+  experienceHistory,
 } from './data';
 
 const email = 'sandeshyesane996@gmail.com';
-const resume =
-  'https://drive.google.com/file/d/1koZkzGQoNYIxxou7APbkGhOg7Z5nsOP3/view?usp=drive_link';
+const resume = '/Sandesh-Yesane-Resume.pdf';
 const external = { target: '_blank', rel: 'noopener noreferrer' };
 
 function Wave({ active }) {
@@ -76,7 +75,7 @@ function Header({ paused, toggle, audio, replay }) {
     ['Projects', 'Case studies'],
     ['About', 'Background and education'],
     ['Skills', 'Tools and technologies'],
-    ['Experience', 'Internship and certifications'],
+    ['Experience', 'Career and certifications'],
   ];
   function close() {
     audio.cue('close');
@@ -184,7 +183,7 @@ function Contact({ paused, progress, active }) {
     <section className="chapter contact" inert={!active} aria-label="Contact">
       <Earth progress={progress} paused={paused || !active} />
       <div className="contact-content">
-        <span className="status">Available for opportunities</span>
+        <span className="status">AI solutions & automation · Mumbai</span>
         <h2>
           Let's talk<span>.</span>
         </h2>
@@ -282,18 +281,18 @@ export default function App() {
                   <div className="bio">
                     <h2>Behind the work.</h2>
                     <p>
-                      I’m an AI engineer working with language models and
-                      computer vision. For AgenticResearch, I built four agents
-                      that find sources, read them, write a report, and check
-                      the result.
+                      I’m an AI Solutions & Automation Engineer at Singhania
+                      Enterprises, building AI agents that connect teams,
+                      internal tools, and data.
                     </p>
                     <p>
-                      For Matsyavan, I prototyped a computer vision system to
-                      measure fish on a Raspberry Pi, even when the farm is
-                      offline.
+                      My work spans four-agent research pipelines, full-stack
+                      analytics, and AquaSense Edge: an IoT system where
+                      AprilTag measurement cut calibration time by 70%.
                     </p>
-                    <h3>B.E. Computer Engineering</h3>University of Mumbai · May
-                    2026 · CGPA 7.47{' '}
+                    <h3>B.E. Computer Engineering</h3>
+                    Vidyavardhini’s College of Engineering and Technology · May
+                    2026 · CGPA 7.47/10
                     <div className="links">
                       <a href={resume} {...external}>
                         <FileText size={18} /> View résumé
@@ -340,15 +339,17 @@ export default function App() {
                     <h2>
                       Experience<span>.</span>
                     </h2>
-                    <h3>{experience.role}</h3>
-                    <p>
-                      {experience.org} · {experience.period}
-                    </p>
-                    <ul>
-                      {experience.points.map((t) => (
-                        <li key={t}>{t}</li>
+                    <div className="career-list">
+                      {experienceHistory.map((job, i) => (
+                        <details name="career" key={job.org} open={i === 0}>
+                          <summary>
+                            <span>{job.org}<small>{job.period}</small></span>
+                          </summary>
+                          <h3>{job.role}</h3>
+                          <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
+                        </details>
                       ))}
-                    </ul>
+                    </div>
                     <h3>Certifications</h3>
                     <div className="links">
                       {certifications.map((c) => (

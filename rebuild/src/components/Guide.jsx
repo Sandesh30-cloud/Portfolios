@@ -30,7 +30,7 @@ function lookup(question) {
     )
   )
     return [
-      'Sandesh is open to opportunities. Send him a note about your project or role.',
+      'Sandesh works in AI solutions and automation at Singhania Enterprises. Send him a note to discuss your project.',
       'Contact Sandesh',
       '#contact',
     ];
@@ -42,17 +42,17 @@ function lookup(question) {
     ];
   if (/stock|market|invest|financ/.test(query))
     return [
-      'StockAnalyzer compares prices, financial statements, and company metrics in a React dashboard backed by Flask.',
+      'StockAnalyzer uses FastAPI and Next.js for multi-stock dashboards, SMA20/50 signals, NLP news sentiment, and SMA/RSI backtesting.',
       'Open StockAnalyzer',
       stocks.live,
     ];
   if (
-    /matsya|aquaculture|fish|raspberry|opencv|vision|iot|device|edge/.test(
+    /aquasense|matsya|aquaculture|fish|raspberry|opencv|vision|iot|device|edge/.test(
       query,
     )
   )
     return [
-      'Matsyavan monitors fish farms offline. A Raspberry Pi processes sensor data, and an OpenCV system uses AprilTags to measure fish.',
+      'AquaSense Edge monitors 5+ aquaculture parameters using ESP32 and Raspberry Pi. AprilTag measurement cut calibration time by 70%, with an RNN pipeline for anomaly detection.',
       'See projects',
       '#projects',
     ];
@@ -68,7 +68,7 @@ function lookup(question) {
     ];
   if (/job|experien|intern|career|certif/.test(query))
     return [
-      `In ${experience.period}, Sandesh was a ${experience.role} at ${experience.org}, building responsive websites and integrating APIs.`,
+      `Since November 2026, Sandesh works as ${experience.role} at ${experience.org}, building agent workflows and integrating tools, APIs, and databases. Previously he interned at FlyRank AI and Prodigy Infotech.`,
       'View experience',
       '#experience',
     ];
@@ -84,7 +84,7 @@ function lookup(question) {
     )
   )
     return [
-      'Sandesh is an AI engineer based in Mumbai. He studied computer engineering at the University of Mumbai and builds AI agents and computer vision systems.',
+      'Sandesh is an AI engineer based in Mumbai. He studied computer engineering at Vidyavardhini’s College of Engineering and Technology and builds AI agents and computer vision systems.',
       'About Sandesh',
       '#about',
     ];
